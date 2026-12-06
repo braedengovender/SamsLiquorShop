@@ -407,7 +407,7 @@
             <a href="~/Default.aspx" runat="server" class="brand-logo-link">
               <img src="/Images/logo-spaced.png" alt="Sam's Liquor Shop" class="brand-logo" />
             </a>
-            <ul class="nav-links">
+            <ul class="nav-links" id="navLinks">
               <li class="has-dropdown">
                 <a href="~/Shop.aspx" runat="server">Shop</a>
                 <div class="dropdown-menu">
@@ -441,6 +441,8 @@
                 </div>
               </li>
               <li><a href="~/Contact.aspx" runat="server">Contact</a></li>
+              <%-- Phones only: the script at the bottom copies the log in / register / log out buttons in here --%>
+              <li class="nav-mobile-extra" id="navMobileExtra" aria-hidden="true"></li>
             </ul>
               <div class="nav-auth">
                   <button type="button" class="icon-btn" onclick="toggleSearch()" aria-label="Search">
@@ -479,6 +481,10 @@
 
                   <button type="button" id="themeToggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
                       <img id="themeIcon" src="/Images/icons/icons8-moon-and-stars-30.png" alt="" class="theme-icon-img" width="20" height="20" />
+                  </button>
+
+                  <button type="button" id="navMenuToggle" class="nav-menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+                      <span></span><span></span><span></span>
                   </button>
               </div>
           </nav>
@@ -667,6 +673,74 @@
     <asp:PlaceHolder runat="server">
         <%: Scripts.Render("~/Scripts/bootstrap.js") %>
     </asp:PlaceHolder>
+    <script>
+        // ===== Mobile menu (hamburger) =====
+        (function () {
+            var bar = document.querySelector('.nav-bar');
+            var toggle = document.getElementById('navMenuToggle');
+            var links = document.getElementById('navLinks');
+            var extra = document.getElementById('navMobileExtra');
+            if (!bar || !toggle || !links) return;
+
+            // Copy the account buttons into the menu so they are still reachable when
+            // the header is too narrow to show them (they are hidden there by Site.css).
+            if (extra) {
+                document.querySelectorAll('.nav-auth > .btn-ghost, .nav-auth > .btn-primary').forEach(function (btn) {
+                    var copy = btn.cloneNode(true);
+                    copy.removeAttribute('id');
+                    extra.appendChild(copy);
+                });
+                var themeBtn = document.createElement('button');
+                themeBtn.type = 'button';
+                themeBtn.className = 'btn-ghost nav-mobile-theme';
+                themeBtn.textContent = 'Light / dark mode';
+                themeBtn.addEventListener('click', function () { toggleTheme(); });
+                extra.appendChild(themeBtn);
+                extra.removeAttribute('aria-hidden');
+            }
+
+            // Sub-menus can't open on hover with a finger, so add a +/- button next to each one.
+            links.querySelectorAll('.has-dropdown').forEach(function (li) {
+                var sub = document.createElement('button');
+                sub.type = 'button';
+                sub.className = 'nav-sub-toggle';
+                sub.setAttribute('aria-expanded', 'false');
+                sub.setAttribute('aria-label', 'Show more links');
+                sub.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var open = li.classList.toggle('is-open');
+                    sub.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+                var menu = li.querySelector('.dropdown-menu');
+                li.insertBefore(sub, menu);
+            });
+
+            function setOpen(open) {
+                bar.classList.toggle('nav-open', open);
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            }
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                setOpen(!bar.classList.contains('nav-open'));
+            });
+            links.addEventListener('click', function (e) {
+                if (e.target.closest('a')) setOpen(false);
+            });
+            document.addEventListener('click', function (e) {
+                if (bar.classList.contains('nav-open') && !bar.contains(e.target)) setOpen(false);
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && bar.classList.contains('nav-open')) { setOpen(false); toggle.focus(); }
+            });
+            // Same media query as the "header collapses into a menu" block in Site.css
+            var NAV_MOBILE_QUERY = '(max-width: 1200px), (hover: none) and (pointer: coarse) and (max-width: 1400px)';
+            window.addEventListener('resize', function () {
+                if (bar.classList.contains('nav-open') && window.matchMedia && !window.matchMedia(NAV_MOBILE_QUERY).matches) setOpen(false);
+            });
+        })();
+    </script>
     <script>
 
         // Demo only: opens Google's real sign-in page in a popup. Nothing returns to the site afterwards.

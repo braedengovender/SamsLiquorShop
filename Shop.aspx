@@ -41,6 +41,13 @@
 
                     <div class="shop-filters-head">
                         <h2>Filters</h2>
+                        <%-- Phones/tablets only: filters start folded away. The open/closed state is a class on <html>
+                             (outside the UpdatePanel) so it survives filter changes; see Site.css "Shop filters on phones". --%>
+                        <button type="button" class="shop-filters-toggle" aria-expanded="false"
+                            onclick="var o=document.documentElement.classList.toggle('shop-filters-open');this.setAttribute('aria-expanded',o);try{sessionStorage.setItem('shopFiltersOpen',o?'1':'');}catch(e){}">
+                            <span class="sft-show">Show filters</span><span class="sft-hide">Hide filters</span>
+                        </button>
+                        <script>try { if (sessionStorage.getItem('shopFiltersOpen')) document.documentElement.classList.add('shop-filters-open'); } catch (e) { }</script>
                         <asp:LinkButton ID="LinkButton1" runat="server" CssClass="shop-clear-link" OnClick="btnClearFilters_Click">Clear all</asp:LinkButton>
                     </div>
 
